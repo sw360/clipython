@@ -4,6 +4,8 @@
 
 * Replace our older own serialization to handle CDATA with a more future-proof version.
 * Update dependencies.
+* `__version__` is now a string (e.g. `"2.0.2"`) taken from the package metadata,
+  the version is only maintained in `pyproject.toml`.
 * Python 3.11 is now the minimum supported version (tested with 3.11 to 3.14).
 * fix: text containing the CDATA end marker `]]>` no longer produces invalid XML.
 * fix: tags are now stripped, i.e. `a, b` yields `["a", "b"]`.

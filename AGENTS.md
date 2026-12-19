@@ -21,8 +21,8 @@ poetry lock             # refresh poetry.lock after changing pyproject.toml
 ```
 
 - Do not delete or overwrite existing files in `dist/` - they are release artifacts.
-- The package version is kept in two places: `version` in `pyproject.toml` and
-  `__version__` in `cli_support/__init__.py`. Update both together.
+- The package version is only maintained in `pyproject.toml`. `cli_support.__version__` reads
+  it at runtime from the installed package metadata - do not hard-code a version anywhere else.
 - Record user-visible changes in `ChangeLog.md` under the `## NEXT` section.
 
 ## Testing

@@ -7,9 +7,15 @@
 # SPDX-License-Identifier: MIT
 # -------------------------------------------------------------------------------
 
-__version__ = (2, 0, 2)
-
 # isort: skip_file
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    # the version is only maintained in pyproject.toml
+    __version__ = version("cli_support")
+except PackageNotFoundError:  # pragma: no cover - not installed, e.g. plain source checkout
+    __version__ = "unknown"
+
 from .cli_copyright import CliCopyright
 from .cli_export_restriction import CliExportRestriction
 from .cli_license import CliLicense
