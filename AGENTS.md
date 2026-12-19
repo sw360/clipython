@@ -41,6 +41,8 @@ mypy .                      # strict type checking (excludes /tests)
 
 Mypy is configured in strict mode in pyproject.toml. The `/tests` directory is excluded from type checking.
 
+Minimum supported Python version is 3.11. For type hints keep using `typing` (`List[str]`, `Optional[str]`), not built-in generics.
+
 ## Naming Conventions
 
 - Follow PEP 8 naming conventions
