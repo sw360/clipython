@@ -32,4 +32,33 @@ jobs:
         coverage run -m pytest
         coverage report -m --omit "*/site-packages/*.py"
         coverage html --omit "*/site-packages/*.py"
-#        codecov -t ${{ secrets.CODECOV_TOKEN }}
+        poetry run coverage xml
+
+    - name: Code Coverage Summary Report
+      uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95  # v1.3.0
+      with:
+        filename: python_lib_demo/coverage.xml
+        badge: true
+        fail_below_min: true
+        format: markdown
+        hide_branch_rate: false
+        hide_complexity: true
+        indicators: true
+        output: both
+        thresholds: '50 75'
+
+        # Note:
+        # This action creates a text output that can get used by other tools/actions.
+        # The text output is written to console and to text file, see
+        # https://github.com/marketplace/actions/code-coverage-summary for details.
+
+    - name: Add Coverage PR Comment
+      uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88  # v3.0.5
+      if: github.event_name == 'pull_request'
+      with:
+        recreate: true
+        path: code-coverage-results.md
+    
+    - name: Write to Job Summary
+      run: |
+        cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY  
