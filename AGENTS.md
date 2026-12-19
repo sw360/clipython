@@ -6,15 +6,24 @@ This file provides guidance to AI when working with code in this repository.
 
 Python library (`cli_support`) for reading and writing Component License Information (CLI)
 XML files, used by FOSSology and SW360. Published on PyPI as `cli-support`.
+The library has no runtime dependencies - only the Python standard library.
 
 ## Build & Development
 
-Uses [Poetry](https://python-poetry.org/) for dependency management and building.
+Uses [Poetry](https://python-poetry.org/) (>= 2.2) for dependency management and building.
+`pyproject.toml` uses the standard `[project]` table (PEP 621), an SPDX license expression
+(PEP 639) and `[dependency-groups]` (PEP 735) for the dev dependencies.
 
 ```shell
 poetry install          # install dependencies
 poetry build            # build package to dist/
+poetry lock             # refresh poetry.lock after changing pyproject.toml
 ```
+
+- Do not delete or overwrite existing files in `dist/` - they are release artifacts.
+- The package version is kept in two places: `version` in `pyproject.toml` and
+  `__version__` in `cli_support/__init__.py`. Update both together.
+- Record user-visible changes in `ChangeLog.md` under the `## NEXT` section.
 
 ## Testing
 
@@ -28,21 +37,29 @@ poetry run coverage run -m pytest
 poetry run coverage report -m --omit "*/site-packages/*.py"
 ```
 
+- Tests are `unittest.TestCase` classes, run with pytest.
+- Test XML fixtures live in `tests/fixtures/`.
+- Write tests use a temporary `dummy.xml` and delete it afterwards (use `try`/`finally`).
+- Every bug fix should come with a regression test that fails without the fix.
+
 ## Linting & Type Checking
 
-- use type hints
-
 ```shell
-poetry run flake8 .         # lint (CI checks E9,F63,F7,F82 as errors)
-poetry run ruff check .     # ruff lint (E, F, UP, B, I rules; line-length 120)
-poetry run isort .          # isort
-mypy .                      # strict type checking (excludes /tests)
+poetry run flake8 .                     # lint (CI checks E9,F63,F7,F82 as errors)
+poetry run isort . --check-only --diff  # import order (`poetry run isort .` to fix)
+poetry run ruff check .                 # ruff lint (E, F, UP, B, I rules; line-length 120)
+poetry run mypy .                       # strict type checking (excludes /tests)
+npx -q markdownlint-cli *.md            # markdown lint (line length 100)
 ```
 
-Mypy is configured in strict mode in pyproject.toml. The `/tests` directory is excluded from type checking.
+`RunChecks.ps1` runs all of these checks in one go.
 
-Minimum supported Python version is 3.11. For type hints keep using
-`typing` (`List[str]`, `Optional[str]`), not built-in generics.
+- Mypy is configured in strict mode in `pyproject.toml`. The `/tests` directory is excluded
+  from type checking.
+- flake8 is configured in `tox.ini`, ruff, isort and mypy in `pyproject.toml`.
+- Minimum supported Python version is 3.11. For type hints keep using `typing`
+  (`List[str]`, `Optional[str]`), not built-in generics. The corresponding ruff rules
+  (UP006, UP007, UP035) are disabled on purpose - do not "modernize" the type hints.
 
 ## Naming Conventions
 
@@ -60,22 +77,28 @@ Minimum supported Python version is 3.11. For type hints keep using
 ## Architecture
 
 - `cli_support/CLI.py` — `CliFile`: top-level class that reads/writes CLI XML files. Entry point
-  for the library.
-- `cli_support/xml_base.py` — `XmlBase`: base class providing CDATA serialization and XML helpers.  
-  Custom `_serialize_xml` is monkey-patched onto `xml.etree.ElementTree` in `CLI.py` to handle
-  CDATA sections.
+  for the library. Writing always produces the current CLI format version (`Version="1.6"`),
+  even if an older version was read.
+- `cli_support/xml_base.py` — `XmlBase`: base class providing CDATA serialization and XML
+  helpers (`get_value()`, `bool2str()`, `parse_tags()`).
+  - Custom `_serialize_xml` is monkey-patched onto `xml.etree.ElementTree` in `CLI.py` to
+    handle CDATA sections. It escapes `]]>` inside CDATA text by splitting the section.
+  - `parse_tags()` is the single place for parsing tag lists (comma separated, otherwise
+    whitespace separated; entries are stripped and empty entries dropped).
 - `cli_support/cli_file_item_base.py` — shared base for items that have files/hashes (licenses,
   copyrights, etc.).
 - Each CLI XML section maps to its own class: `CliLicense`, `CliCopyright`, `CliObligation`,
-  `CliExportRestriction`, `CliExternalId`, `CliIrrelevantFiles`, `CliAssessmentSummary`, `CliGeneralInformation`.
-- All section classes implement `_read_from_element()` and `_append_to_xml()` for XML round-tripping.
+  `CliExportRestriction`, `CliExternalId`, `CliIrrelevantFiles`, `CliAssessmentSummary`,
+  `CliGeneralInformation`.
+- All section classes implement `_read_from_element()` and `_append_to_xml()` for XML
+  round-tripping.
 - `cli_support/license_tools.py` — `LicenseTools`: utility functions for license processing.
-- Test XML fixtures live in `test/testfiles/`.
 - `show_licenses.py` — demo script showing library usage.
+- `SBOM/sbom.cdx.json` — CycloneDX SBOM of the project.
 
 ## CI
 
 Two GitHub Actions workflows run on push/PR:
 
-- **Static checks**: flake8 + isort + ruff + mypy across Python 3.11–3.14
-- **Unit tests**: pytest + coverage across Python 3.11–3.14
+- **Static checks** (`python-package.yml`): flake8 + isort + ruff + mypy across Python 3.11–3.14
+- **Unit tests** (`unit-test.yml`): pytest + coverage across Python 3.11–3.14
