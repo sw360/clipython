@@ -104,3 +104,8 @@ Two GitHub Actions workflows run on push/PR:
 
 - **Static checks** (`python-package.yml`): flake8 + isort + ruff + mypy across Python 3.11–3.14
 - **Unit tests** (`unit-test.yml`): pytest + coverage across Python 3.11–3.14
+
+- GitHub Actions are pinned to full commit SHAs with the version as comment
+  (`uses: actions/checkout@<sha>  # v4.4.0`). Keep it that way for new actions.
+- Dependabot (`.github/dependabot.yml`) opens weekly, grouped update PRs for the GitHub Actions
+  and the Poetry dependencies.

@@ -1,0 +1,29 @@
+# Dependabot configuration
+# see https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+
+version: 2
+updates:
+  # GitHub Actions: keeps the SHA pins and their version comments in the workflows up to date
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Python (Poetry): updates poetry.lock and pyproject.toml.
+  # The library has no runtime dependencies, so this covers the dev dependencies.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chores"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
