@@ -8,6 +8,7 @@
 # -------------------------------------------------------------------------------
 
 import xml.etree.ElementTree as ET
+from typing import List, Optional
 
 
 class XmlBase:
@@ -32,3 +33,15 @@ class XmlBase:
             return elem.text.strip()
 
         return ""
+
+    def parse_tags(self, text: Optional[str]) -> List[str]:
+        """Split a tag list into single tags.
+
+        Tags are separated by commas; if there is no comma, whitespace is
+        used as separator. Surrounding whitespace is removed and empty
+        entries are dropped, i.e. "a, b" and "a b" both yield ["a", "b"]."""
+        if not text:
+            return []
+
+        parts = text.split(",") if "," in text else text.split()
+        return [tag.strip() for tag in parts if tag.strip()]

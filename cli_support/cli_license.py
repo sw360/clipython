@@ -53,14 +53,7 @@ class CliLicense(CliFileItemBase):
                 continue
 
             if elem.tag == self.TAGS_TAG:
-                if elem.text is not None:
-                    taglist = elem.text.strip()
-                    if "," in taglist:
-                        self.tags = taglist.split(",")
-                    elif " " in taglist:
-                        self.tags = taglist.split(" ")
-                    else:
-                        self.tags.append(taglist)
+                self.tags = self.parse_tags(elem.text)
                 continue
 
     def _append_to_xml(self, parent: ET.Element) -> None:

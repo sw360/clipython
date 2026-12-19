@@ -325,6 +325,34 @@ class CliFileTest(unittest.TestCase):
         self.assertEqual(lib2.licenses[0].files, ["a]]>b.txt"])
         self.assertEqual(lib2.copyrights[0].text, tricky)
 
+    def test_read_tags(self) -> None:
+        """Tags are split on commas (or whitespace) and stripped."""
+        cases = {
+            "a, b ,c": ["a", "b", "c"],
+            "a  b\tc": ["a", "b", "c"],
+            " single ": ["single"],
+            "a,,b,": ["a", "b"],
+            "   ": [],
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                data = (
+                    '<ComponentLicenseInformation component="c" creator="c" date="d" baseDoc="b">'
+                    '<License type="global" name="n"><Content>x</Content>'
+                    f"<Tags>{text}</Tags></License>"
+                    f"<Tags>{text}</Tags>"
+                    "</ComponentLicenseInformation>")
+                with open(self.TESTFILE4, "w") as file:
+                    file.write(data)
+                try:
+                    lib = CliFile()
+                    lib.read_from_file(self.TESTFILE4)
+                finally:
+                    self.delete_file(self.TESTFILE4)
+
+                self.assertEqual(lib.tags, expected)
+                self.assertEqual(lib.licenses[0].tags, expected)
+
     def test_read_from_full_file(self) -> None:
         lib = CliFile()
         lib.read_from_file(self.TESTFILE5)

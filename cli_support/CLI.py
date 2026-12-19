@@ -152,13 +152,7 @@ class CliFile(XmlBase):
                 continue
 
             if elem.tag == self.TAGS_TAG:
-                if elem.text is not None:
-                    taglist = elem.text.strip()
-                    if taglist:
-                        if "," in taglist:
-                            self.tags = taglist.split(",")
-                        else:
-                            self.tags = taglist.split(" ")
+                self.tags = self.parse_tags(elem.text)
                 continue
 
     def write_to_file(self, filename: str) -> None:
