@@ -2,6 +2,7 @@
 
 ## NEXT
 
+* Update dependencies.
 * Python 3.11 is now the minimum supported version (tested with 3.11 to 3.14).
 * fix: text containing the CDATA end marker `]]>` no longer produces invalid XML.
 * fix: tags are now stripped, i.e. `a, b` yields `["a", "b"]`.
