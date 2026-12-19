@@ -8,7 +8,7 @@
 # -------------------------------------------------------------------------------
 
 import xml.etree.ElementTree as ET
-from typing import Any, List
+from typing import List
 
 from .cli_assessment_summary import CliAssessmentSummary
 from .cli_copyright import CliCopyright
@@ -19,22 +19,6 @@ from .cli_irrelevant_files import CliIrrelevantFiles
 from .cli_license import CliLicense
 from .cli_obligation import CliObligation
 from .xml_base import XmlBase
-
-# have our own serialization to handle CDATA
-ET._original_serialize_xml = ET._serialize_xml  # type: ignore
-
-
-def _serialize_xml(write, elem, qnames, namespaces, short_empty_elements, **kwargs) -> Any:  # type: ignore
-    if elem.tag == XmlBase.CDATA_ID:
-        # "]]>" would terminate the CDATA section early and produce invalid XML,
-        # so split it across two CDATA sections: "]]" + "]]><![CDATA[" + ">"
-        text = (elem.text or "").replace("]]>", "]]]]><![CDATA[>")
-        write(f"<{elem.tag}{text}]]>")
-        return
-    return ET._original_serialize_xml(write, elem, qnames, namespaces, short_empty_elements, **kwargs)  # type: ignore
-
-
-ET._serialize_xml = ET._serialize["xml"] = _serialize_xml  # type: ignore
 
 
 class CliFile(XmlBase):
@@ -198,6 +182,8 @@ class CliFile(XmlBase):
             cdata = self.CDATA(self.comment)
             comment.append(cdata)
 
-        tree = ET.ElementTree(root)
-        ET.indent(tree)
-        tree.write(filename, encoding="UTF-8")
+        ET.indent(root)
+        xml_text = self.serialize_with_cdata(root)
+        # same file handling as ElementTree.write(filename, encoding="UTF-8")
+        with open(filename, "w", encoding="UTF-8", errors="xmlcharrefreplace") as file:
+            file.write(xml_text)

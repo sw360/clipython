@@ -81,8 +81,10 @@ npx -q markdownlint-cli *.md            # markdown lint (line length 100)
   even if an older version was read.
 - `cli_support/xml_base.py` — `XmlBase`: base class providing CDATA serialization and XML
   helpers (`get_value()`, `bool2str()`, `parse_tags()`).
-  - Custom `_serialize_xml` is monkey-patched onto `xml.etree.ElementTree` in `CLI.py` to
-    handle CDATA sections. It escapes `]]>` inside CDATA text by splitting the section.
+  - ElementTree cannot write CDATA, so `CDATA()` creates marker elements and
+    `serialize_with_cdata()` turns them into CDATA sections (via placeholders that are replaced
+    after standard serialization). It escapes `]]>` by splitting the section. Do not patch
+    `xml.etree.ElementTree` globally.
   - `parse_tags()` is the single place for parsing tag lists (comma separated, otherwise
     whitespace separated; entries are stripped and empty entries dropped).
 - `cli_support/cli_file_item_base.py` — shared base for items that have files/hashes (licenses,

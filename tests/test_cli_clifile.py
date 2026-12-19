@@ -9,11 +9,13 @@
 
 import os
 import unittest
+import xml.etree.ElementTree as ET
 from typing import List
 
 from cli_support import (CliCopyright, CliExportRestriction, CliExternalId,
                          CliFile, CliIrrelevantFiles, CliLicense,
                          CliObligation)
+from cli_support.xml_base import XmlBase
 
 
 class CliFileTest(unittest.TestCase):
@@ -324,6 +326,38 @@ class CliFileTest(unittest.TestCase):
         self.assertEqual(lib2.licenses[0].license_text, tricky)
         self.assertEqual(lib2.licenses[0].files, ["a]]>b.txt"])
         self.assertEqual(lib2.copyrights[0].text, tricky)
+
+    def test_import_does_not_patch_elementtree(self) -> None:
+        """Importing cli_support must not change the global behavior of ElementTree."""
+        elem = ET.Element(XmlBase.CDATA_ID)
+        elem.text = "x"
+        self.assertNotEqual(ET.tostring(elem, encoding="unicode"), "<![CDATA[x]]>")
+
+    def test_write_read_placeholder_like_text(self) -> None:
+        """Text that looks like the internal CDATA placeholder must be written as is."""
+        tricky = '<cli-support-cdata id="0" /> and <![CDATA[x]]>'
+        lib = CliFile()
+        lib.component = tricky
+        lib.comment = tricky
+
+        lic = CliLicense()
+        lic.name = tricky
+        lic.type = "global"
+        lic.license_text = tricky
+        lib.licenses.append(lic)
+
+        try:
+            lib.write_to_file(self.TESTFILE4)
+
+            lib2 = CliFile()
+            lib2.read_from_file(self.TESTFILE4)
+        finally:
+            self.delete_file(self.TESTFILE4)
+
+        self.assertEqual(lib2.component, tricky)
+        self.assertEqual(lib2.comment, tricky)
+        self.assertEqual(lib2.licenses[0].name, tricky)
+        self.assertEqual(lib2.licenses[0].license_text, tricky)
 
     def test_read_tags(self) -> None:
         """Tags are split on commas (or whitespace) and stripped."""
