@@ -294,6 +294,37 @@ class CliFileTest(unittest.TestCase):
 
         self.delete_file(self.TESTFILE4)
 
+    def test_write_read_cdata_end_marker(self) -> None:
+        """Text containing the CDATA end marker ']]>' must survive a round trip."""
+        tricky = "foo ]]> bar ]]]]> baz"
+        lib = CliFile()
+        lib.component = "cdata"
+        lib.comment = tricky
+
+        lic = CliLicense()
+        lic.name = "Some License"
+        lic.type = "global"
+        lic.license_text = tricky
+        lic.files.append("a]]>b.txt")
+        lib.licenses.append(lic)
+
+        cr = CliCopyright()
+        cr.text = tricky
+        lib.copyrights.append(cr)
+
+        try:
+            lib.write_to_file(self.TESTFILE4)
+
+            lib2 = CliFile()
+            lib2.read_from_file(self.TESTFILE4)
+        finally:
+            self.delete_file(self.TESTFILE4)
+
+        self.assertEqual(lib2.comment, tricky)
+        self.assertEqual(lib2.licenses[0].license_text, tricky)
+        self.assertEqual(lib2.licenses[0].files, ["a]]>b.txt"])
+        self.assertEqual(lib2.copyrights[0].text, tricky)
+
     def test_read_from_full_file(self) -> None:
         lib = CliFile()
         lib.read_from_file(self.TESTFILE5)

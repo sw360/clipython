@@ -27,7 +27,10 @@ ET._original_serialize_xml = ET._serialize_xml  # type: ignore
 
 def _serialize_xml(write, elem, qnames, namespaces, short_empty_elements, **kwargs) -> Any:  # type: ignore
     if elem.tag == XmlBase.CDATA_ID:
-        write(f"<{elem.tag}{elem.text}]]>")
+        # "]]>" would terminate the CDATA section early and produce invalid XML,
+        # so split it across two CDATA sections: "]]" + "]]><![CDATA[" + ">"
+        text = (elem.text or "").replace("]]>", "]]]]><![CDATA[>")
+        write(f"<{elem.tag}{text}]]>")
         return
     return ET._original_serialize_xml(write, elem, qnames, namespaces, short_empty_elements, **kwargs)  # type: ignore
 
