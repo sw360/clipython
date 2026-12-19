@@ -170,6 +170,7 @@ class CliFile(XmlBase):
             componentID=self.componentId,
             includesAcknowledgements=self.bool2str(self.includesAcknowledgements),
             componentSHA1=self.componentSha1,
+            # we will alwqays write the current version of the CLI file format, even if we read an older one
             Version="1.6")
 
         self.general_information._append_to_xml(root)
