@@ -41,7 +41,8 @@ mypy .                      # strict type checking (excludes /tests)
 
 Mypy is configured in strict mode in pyproject.toml. The `/tests` directory is excluded from type checking.
 
-Minimum supported Python version is 3.11. For type hints keep using `typing` (`List[str]`, `Optional[str]`), not built-in generics.
+Minimum supported Python version is 3.11. For type hints keep using
+`typing` (`List[str]`, `Optional[str]`), not built-in generics.
 
 ## Naming Conventions
 
@@ -76,5 +77,5 @@ Minimum supported Python version is 3.11. For type hints keep using `typing` (`L
 
 Two GitHub Actions workflows run on push/PR:
 
-- **Static checks**: flake8 + mypy across Python 3.8–3.11
-- **Unit tests**: pytest + coverage across Python 3.8–3.11
+- **Static checks**: flake8 + isort + ruff + mypy across Python 3.11–3.14
+- **Unit tests**: pytest + coverage across Python 3.11–3.14

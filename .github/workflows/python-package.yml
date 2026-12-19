@@ -46,6 +46,12 @@ jobs:
         
         # exit-zero treats all errors as warnings
         poetry run flake8 . --count --exit-zero --statistics
+    - name: Check import order with isort
+      run: |
+        poetry run isort . --check-only --diff
+    - name: Lint with ruff
+      run: |
+        poetry run ruff check . --output-format=github
     - name: Check with mypy
       run: |
         mypy .
