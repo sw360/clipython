@@ -201,4 +201,3 @@ class CliFile(XmlBase):
         tree = ET.ElementTree(root)
         ET.indent(tree)
         tree.write(filename, encoding="UTF-8")
-
